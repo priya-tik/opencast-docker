@@ -10,11 +10,22 @@
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
+
+#frontend:
+ # build: ../Opencast_frontend/opencast-admin-interface
+  #ports:
+   # - "80:80"
+ # depends_on:
+  #  - opencast
 # limitations under the License.
 
 volumes:
   opensearch: {}
   data: {}
+
+networks:
+  opencast-net:
+    driver: bridge
 
 services:
   opensearch:
@@ -31,6 +42,9 @@ services:
       DISABLE_SECURITY_PLUGIN: 'true'
     volumes:
       - opensearch:/usr/share/opensearch/data
+    networks:
+    - opencast-net
+
 
   opencast:
     image: quay.io/opencast/allinone:19-dev
@@ -43,7 +57,34 @@ services:
       ORG_OPENCASTPROJECT_SECURITY_DIGEST_PASS: CHANGE_ME
       ELASTICSEARCH_SERVER_HOST: opensearch
     ports:
-      - "8080:8080"
+      - "8090:8080"
+    networks:
+      - opencast-net
+
+
     volumes:
-      - data:/data
-      - ..
+    - data:/data
+    - ../files:/usr/local/bin/
+    - /home/priya/Desktop/opencast-docker/media/desync-presenter.mp4:/media/desync-presenter.mp4
+    - /home/priya/Desktop/opencast-docker/media/desync-presentation.mp4:/media/desync-presentation.mp4
+    - /home/priya/Desktop/opencast-docker/workflows:/etc/opencast/workflows/
+    - /home/priya/Desktop/opencast-docker/org.opencastproject.execute.impl.ExecuteServiceImpl.cfg:/etc/opencast/org.opencastproject.execute.impl.ExecuteServiceImpl.cfg
+
+  frontend:
+    build:
+     context: /home/priya/Desktop/Opencast_frontend/opencast-admin-interface
+    ports:
+       - "7000:80"
+    networks:
+     - opencast-net
+    depends_on:
+      - opencast
+
+
+
+
+
+
+
+
+
